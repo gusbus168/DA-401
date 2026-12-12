@@ -25,7 +25,9 @@ U.S. Energy Information Administration. (2021). Renewables became the second-mos
 U.S. Energy Information Administration. (2026a). Wind and solar generated a record 17% of U.S. electricity in 2025. Today in Energy. https://www.eia.gov/todayinenergy/detail.php?id=67367
 
 U.S. Energy Information Administration. (2026b). Utility-scale solar to be fastest-growing source of U.S. electricity generation through 2027. Today in Energy. https://www.eia.gov/todayinenergy/detail.php?id=67005
+
 U.S. Energy Information Administration. (2026d). Electricity in the U.S. Energy Explained. https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php
+
 U.S. Energy Information Administration. (2026e). Electricity Data Browser: Net generation for all sectors, annual [Data set]. https://www.eia.gov/electricity/data/browser/
 
 
