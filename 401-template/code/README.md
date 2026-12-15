@@ -2,7 +2,34 @@
 
 This folder contains code files for your project.
 
-FIGURE 1
+import pandas as pd
+import marimo as mo
+import statsmodels.api as sm
+from scipy import stats
+import numpy as np
+from statsmodels.stats.diagnostic import (
+    het_breuschpagan,
+    acorr_breusch_godfrey
+)
+from statsmodels.stats.stattools import durbin_watson
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+df = pd.read_csv(
+    r"C:\da-401\Net_generation_for_all_sectors.csv",
+    skiprows=4
+)
+
+employment_df = pd.read_csv(
+    r"C:\da-401\Fossil employment and generation.csv"
+)
+
+mo.vstack([employment_df, df])
+
+
+
+FIGURE 1: 
+import seaborn as sns
+import matplotlib.pyplot as plt
 
 f13_fig1, f13_ax1 = plt.subplots(figsize=(10, 6))
 
@@ -15,7 +42,7 @@ for f13_source in f13_share_df.columns:
     )
 
 f13_ax1.set_title(
-    "U.S. Electricity Generation Share by Source, 2015–2025"
+    "U.S. Electricity Generation Share by Source, 2015–2025, Figure 1"
 )
 f13_ax1.set_xlabel("Year")
 f13_ax1.set_ylabel("Share of Total U.S. Electricity Generation (%)")
@@ -26,9 +53,7 @@ f13_fig1.tight_layout()
 plt.show()
 
 
-
-
-FIGURE 2
+FIGURE 2:
 
 fig, ax = plt.subplots(figsize=(9, 5))
 
@@ -46,7 +71,7 @@ ax.plot(
     label="Non-Fossil Fuel"
 )
 
-ax.set_title("U.S. Electricity Generation Employment, 2015–2025")
+ax.set_title("U.S. Electricity Generation Employment, 2015–2025, Figure 2")
 ax.set_xlabel("Year")
 ax.set_ylabel("Employment")
 ax.legend()
@@ -56,8 +81,7 @@ fig.tight_layout()
 plt.show()
 
 
-
-FIGURE 3
+FIGURE 3:
 
 f13_fig3b, f13_ax3b = plt.subplots(figsize=(10, 6.5))
 
@@ -87,8 +111,7 @@ f13_fig3b.tight_layout()
 plt.show()
 
 
-
-FIGURE 4 and Interaction Model
+FIGURE 4 and INTERACTION MODEL:
 
 
 f13_long["dGen_x_NonFossil"] = f13_long["dGen"] * f13_long["NonFossil"]
@@ -122,7 +145,27 @@ for f13_ax, (f13_title, (f13_fi, f13_fs, f13_ni, f13_ns)) in zip(f13_axes4, f13_
     f13_ax.legend(fontsize=8)
 f13_axes4[0].set_ylabel("Employment % Change (year-over-year)")
 f13_fig4.suptitle("Regression Lines by Category, 2016\u20132025, Figure 4")
-f13_fig4.tight_layout()
-plt.show()
 
 
+DROP-ONE-YEAR CHECK
+
+f13_long["yr"] = f13_long.groupby("NonFossil").cumcount()
+f13_long["dGen_x_NonFossil"] = f13_long["dGen"] * f13_long["NonFossil"]
+f13_cols = ["dGen", "NonFossil", "dGen_x_NonFossil"]
+f13_drop = []
+for y in sorted(f13_long["yr"].unique()):
+    d = f13_long[f13_long["yr"] != y]
+    m = sm.OLS(d["dEmp"], sm.add_constant(d[f13_cols])).fit()
+    f13_drop.append((y + 2016, m.params["dGen"], m.pvalues["dGen"]))
+    print(y + 2016, round(m.params["dGen"], 3), round(m.pvalues["dGen"], 3))
+print("min:", round(min(r[1] for r in f13_drop), 3), "max:", round(max(r[1] for r in f13_drop), 3))
+print("any p < .05:", any(r[2] < 0.05 for r in f13_drop))
+
+
+Appendix C. Analysis Dataset 20 Observations
+f13_view = f13_long.copy()
+f13_view["Year"] = f13_view.groupby("NonFossil").cumcount() + 2016
+f13_view["Category"] = f13_view["NonFossil"].map({0: "Fossil", 1: "Non-fossil"})
+f13_view = f13_view[["Year", "Category", "dGen", "dEmp", "NonFossil"]]
+print(f13_view.round(3).to_string(index=False))
+f13_view.to_csv("analysis_dataset.csv", index=False)
