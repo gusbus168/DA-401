@@ -29,5 +29,3 @@ U.S. Energy Information Administration. (2026b). Utility-scale solar to be faste
 U.S. Energy Information Administration. (2026d). Electricity in the U.S. Energy Explained. https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php
 
 U.S. Energy Information Administration. (2026e). Electricity Data Browser: Net generation for all sectors, annual [Data set]. https://www.eia.gov/electricity/data/browser/
-
-
