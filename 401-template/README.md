@@ -1,4 +1,4 @@
-# DA401 Capstone Project - Gus Nelson
+# DA401 Research Project - Gus Nelson
 
 ## Project Title
 Structural Change in the U.S. Energy Industry: Fossil and Non-Fossil Generation and Employment, 2015–2025
