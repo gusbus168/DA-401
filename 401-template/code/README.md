@@ -165,7 +165,83 @@ print("any p < .05:", any(r[2] < 0.05 for r in f13_drop))
 Appendix C. Analysis Dataset 20 Observations
 f13_view = f13_long.copy()
 f13_view["Year"] = f13_view.groupby("NonFossil").cumcount() + 2016
+
+
+
+
 f13_view["Category"] = f13_view["NonFossil"].map({0: "Fossil", 1: "Non-fossil"})
 f13_view = f13_view[["Year", "Category", "dGen", "dEmp", "NonFossil"]]
 print(f13_view.round(3).to_string(index=False))
 f13_view.to_csv("analysis_dataset.csv", index=False)
+
+
+
+
+
+
+
+residuals = r4_model.resid
+exog = r4_model.model.exog
+
+# 1. Breusch-Pagan test: heteroskedasticity
+bp_test = het_breuschpagan(residuals, exog)
+
+# 2. Shapiro-Wilk test: residual normality
+sw_test = stats.shapiro(residuals)
+
+# 3. Durbin-Watson test: residual autocorrelation
+dw_test = durbin_watson(residuals)
+
+# 4. Breusch-Godfrey test: autocorrelation (one lag)
+bg_test = acorr_breusch_godfrey(r4_model, nlags=1)
+
+# 5. Variance Inflation Factor: multicollinearity
+vif_results = []
+
+for i, variable in enumerate(r4_model.model.exog_names):
+    if variable != "const":
+        vif_results.append({
+            "Test": "Variance Inflation Factor",
+            "Variable": variable,
+            "Statistic": variance_inflation_factor(exog, i),
+            "P-value": None
+        })
+
+# Combine diagnostic test results
+diagnostics_table = pd.DataFrame([
+    {
+        "Test": "Breusch-Pagan",
+        "Variable": "Heteroskedasticity",
+        "Statistic": bp_test[0],
+        "P-value": bp_test[1]
+    },
+    {
+        "Test": "Shapiro-Wilk",
+        "Variable": "Residual normality",
+        "Statistic": sw_test.statistic,
+        "P-value": sw_test.pvalue
+    },
+    {
+        "Test": "Durbin-Watson",
+        "Variable": "Autocorrelation",
+        "Statistic": dw_test,
+        "P-value": None
+        },
+    {
+        "Test": "Breusch-Godfrey",
+        "Variable": "Autocorrelation (1 lag)",
+        "Statistic": bg_test[0],
+        "P-value": bg_test[1]
+    }
+] + vif_results)
+
+# Round results for presentation
+diagnostics_table["Statistic"] = diagnostics_table["Statistic"].round(3)
+diagnostics_table["P-value"] = diagnostics_table["P-value"].round(3)
+
+diagnostics_table
+
+
+
+
+print(r4_model.t_test("dGen + Interaction = 0"))
